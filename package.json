@@ -1,0 +1,42 @@
+{
+  "name": "agent-states",
+  "version": "1.0.0",
+  "description": "101 animated icons for what an AI agent is doing. No dependencies.",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./dist/agent-states.js": "./dist/agent-states.js"
+  },
+  "types": "src/index.d.ts",
+  "files": [
+    "src",
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "build": "npx esbuild src/index.js --bundle --minify --charset=utf8 --target=es2022 --format=iife --global-name=AgentStates --banner:js='/*! Agent States. Copyright (c) 2026 Ben Gordon (Benji, @benjix). GPL-3.0-only */' --outfile=dist/agent-states.js"
+  },
+  "keywords": [
+    "agent",
+    "ai",
+    "loading",
+    "loader",
+    "spinner",
+    "icons",
+    "animation",
+    "canvas",
+    "web component"
+  ],
+  "author": "Ben Gordon (https://x.com/benjix)",
+  "license": "GPL-3.0-only",
+  "sideEffects": [
+    "./src/index.js",
+    "./dist/agent-states.js"
+  ]
+}
