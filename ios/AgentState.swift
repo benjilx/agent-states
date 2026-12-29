@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Ben Gordon (Benji, @benjix)
 //
 // Agent States for iPhone and iPad, in SwiftUI. It runs the same drawing code as the web and draws it with Core Graphics.

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Ben Gordon (Benji, @benjix)
 // Every set, in order, with the two colors it was first drawn in.
 import a from './states/agents-a.js';

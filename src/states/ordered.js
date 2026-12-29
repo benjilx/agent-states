@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Ben Gordon (Benji, @benjix)
 import { LW, OMG, PI, RT5, Rng, clamp, disc, eio3, mix, nC, nF, nM, nW, nd, outE, ph, pr, sin2, sst, zr } from "../shared.js";
 const TK = (() => {

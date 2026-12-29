@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Ben Gordon (Benji, @benjix)
 import { G } from "../pen.js";
 import { DQ, DR, KK, Lseg, PI, bnc, clamp, disc, dot, eio3, kick, mix, ph, pr, sin2, sst, zr } from "../shared.js";

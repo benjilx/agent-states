@@ -28,7 +28,7 @@
   ],
   "scripts": {
     "test": "node --test",
-    "build": "npx esbuild src/index.js --bundle --minify --charset=utf8 --target=es2019 --format=iife --global-name=AgentStates --banner:js='/*! Agent States. Copyright (c) 2026 Ben Gordon (Benji, @benjix). GPL-3.0-only */' --outfile=dist/agent-states.js"
+    "build": "npx esbuild src/index.js --bundle --minify --charset=utf8 --target=es2019 --format=iife --global-name=AgentStates --banner:js='/*! Agent States. Copyright (c) 2026 Ben Gordon (Benji, @benjix). MIT */' --outfile=dist/agent-states.js"
   },
   "keywords": [
     "agent",
@@ -45,7 +45,7 @@
     "ios"
   ],
   "author": "Ben Gordon (https://x.com/benjix)",
-  "license": "GPL-3.0-only",
+  "license": "MIT",
   "sideEffects": [
     "./src/index.js",
     "./src/core.js",

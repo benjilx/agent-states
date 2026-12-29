@@ -426,10 +426,8 @@ They stop when they're off screen, and hold still for people who ask for less mo
 
 ## License
 
-[GPL-3.0](LICENSE). Copyright (c) 2026 Ben Gordon (Benji).
+[MIT](LICENSE). Copyright (c) 2026 Ben Gordon.
 
-You can use it for anything, paid work included. If you ship it to people inside your product, that product has to be open source under GPL-3.0 too, with this copyright kept.
-
-**Closed product?** [Message me on X](https://x.com/benjix) for a commercial license.
+Use it in anything, paid and closed products included. Just keep the copyright notice.
 
 Made by [Benji](https://x.com/benjix).

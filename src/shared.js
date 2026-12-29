@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Ben Gordon (Benji, @benjix)
 // Easing, dots, rings, and shapes that more than one set draws with.
 import { INKC, G } from "./pen.js";

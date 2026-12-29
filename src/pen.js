@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Ben Gordon (Benji, @benjix)
 // The two colors every icon is drawn with. Everything in between is a step from the background to the ink,
 // so one pair recolors a whole icon. Call use() right before you draw.

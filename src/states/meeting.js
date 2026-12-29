@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Ben Gordon (Benji, @benjix)
 import { DR, KK, LW, PI, Rng, clamp, dot, md, mix, nC, nF, nM, nW, nd, outE, ph, pr, sin2, sst, zr } from "../shared.js";
 export const admitting = { beat: 1.2, a: "Admitting", b: "Admitted", keep: 6, w: 0.48, W: 3.6, D: 1.9, draw(c, e, r = -1) {

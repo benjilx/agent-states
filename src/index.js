@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Ben Gordon (Benji, @benjix)
 // All 156. For one at a time, see src/loaders.
 import { add, draw, Player, AgentState } from './core.js';

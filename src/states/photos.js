@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Ben Gordon (Benji, @benjix)
 import { clamp, mix, nC, nF, nM, nW, nd, ph, pr, sin2, sst, zr } from "../shared.js";
 export const focusing = { beat: 1.2, a: "Focusing", b: "Focused", keep: 5, w: 0.46, W: 3.6, D: 1.9, draw(c, e, r = -1) {
