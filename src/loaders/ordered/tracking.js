@@ -3,4 +3,4 @@
 import { add } from '../../core.js';
 import { tracking } from '../../states/ordered.js';
 add('ordered', 'tracking', tracking);
-export { draw, AgentState } from '../../core.js';
+export { draw, Player, AgentState } from '../../core.js';

@@ -1,1 +1,1 @@
-export { draw, AgentState } from './index.js';
+export { draw, Player, AgentState } from './index.js';

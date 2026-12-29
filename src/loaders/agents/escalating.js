@@ -3,4 +3,4 @@
 import { add } from '../../core.js';
 import { escalating } from '../../states/agents-b.js';
 add('agents', 'escalating', escalating);
-export { draw, AgentState } from '../../core.js';
+export { draw, Player, AgentState } from '../../core.js';

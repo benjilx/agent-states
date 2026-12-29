@@ -3,4 +3,4 @@
 import { add } from '../../core.js';
 import { failed } from '../../states/agents-b.js';
 add('agents', 'failed', failed);
-export { draw, AgentState } from '../../core.js';
+export { draw, Player, AgentState } from '../../core.js';

@@ -3,4 +3,4 @@
 import { add } from '../../core.js';
 import { bookmarking } from '../../states/saving.js';
 add('saving', 'bookmarking', bookmarking);
-export { draw, AgentState } from '../../core.js';
+export { draw, Player, AgentState } from '../../core.js';

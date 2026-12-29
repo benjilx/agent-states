@@ -3,4 +3,4 @@
 import { add } from '../../core.js';
 import { syncing } from '../../states/syncing.js';
 add('syncing', 'syncing', syncing);
-export { draw, AgentState } from '../../core.js';
+export { draw, Player, AgentState } from '../../core.js';

@@ -3,4 +3,4 @@
 import { add } from '../../core.js';
 import { onHold } from '../../states/waiting.js';
 add('waiting', 'on-hold', onHold);
-export { draw, AgentState } from '../../core.js';
+export { draw, Player, AgentState } from '../../core.js';

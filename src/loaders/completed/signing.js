@@ -3,4 +3,4 @@
 import { add } from '../../core.js';
 import { signing } from '../../states/completed.js';
 add('completed', 'signing', signing);
-export { draw, AgentState } from '../../core.js';
+export { draw, Player, AgentState } from '../../core.js';

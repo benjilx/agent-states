@@ -3,4 +3,4 @@
 import { add } from '../../core.js';
 import { pasting } from '../../states/saving.js';
 add('saving', 'pasting', pasting);
-export { draw, AgentState } from '../../core.js';
+export { draw, Player, AgentState } from '../../core.js';

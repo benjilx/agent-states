@@ -27,9 +27,12 @@ function color(c) {
   return seen.get(c);
 }
 
+// rounded boxes, for browsers from before 2023
+function roundRect(x, y, w, h, r) { r = Math.max(0, Math.min(r, w / 2, h / 2)); this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); }
+
 /** Draws one frame, centered on 0,0 in a box `size` wide. e: seconds since it finished (below 0, still working). r: seconds since it started over, or -1. */
 function paint(ctx, o, e, r, size, ink, background) {
-  o.use(color(ink), color(background));
+  o.use(color(ink), color(background)); ctx.roundRect ||= roundRect;
   const k = size / (o.box || BOX);
   ctx.save(); ctx.scale(k, k); ctx.lineCap = ctx.lineJoin = 'round';
   o.draw(ctx, o.loop ? mod(e, o.loop) : e, r);
@@ -56,9 +59,37 @@ export function draw(ctx, id, time, { mode = 'working', size = 48, x = size / 2,
   return { done: !o.loop && e >= o.w && r < .2 };
 }
 
+/** One icon with a clock you run: `finish(now)`, `restart(now)`, and `draw(ctx, now)`, all in seconds. The element uses it too. */
+export class Player {
+  constructor(id, now = 0, done = false) { this.o = find(id); this.t0 = now; this.end = done ? -1e9 : Infinity; }
+  restart(now) { this.t0 = now; this.end = Infinity; }
+  finish(t) {
+    const o = this.o; if (o.loop) { this.end = -1e9; return; }
+    let [e, r0, a0 = 1] = work(o, t - this.t0);
+    if (r0 >= 0) { const d = r0 * .5; this.from = { e, t, d, r: r0 }; this.end = t + d; return; }   // caught while starting over: go back the way it came
+    if (o.beat) e = -mod(-e, o.beat);
+    const d = Math.max(Math.min(-e, .8), a0 < 1 ? .2 : 0); this.from = { e, t, d, a: a0 }; this.end = t + d;   // whatever is left of the beat, in .8 seconds at most
+  }
+  // where it is now: e and r for the drawing, a to fade, rest when nothing will move again
+  at(t, cycle, calm) {
+    const o = this.o; let e, r = -1, a = 1, rest = false;
+    if (o.loop) e = calm ? (rest = true, o.still || 1) : t - this.t0;
+    else if (cycle && !calm) { e = mod(t - this.t0, CYC) - o.W; if (e >= o.D) r = e - o.D; }
+    else if (t < this.end) { if (this.end === Infinity) [e, r, a = 1] = work(o, t - this.t0); else { const f = this.from; e = Math.min(NEAR, f.e * (1 - (t - f.t) / f.d)); r = f.r ? f.r * Math.max(0, 1 - (t - f.t) / f.d) : -2; if (f.a < 1) a = 1 - (1 - f.a) * Math.max(0, 1 - (t - f.t) / .2); } if (calm) { rest = true; e = -o.W * .4; r = -1; } }
+    else { e = Math.min(30, t - this.end); if (e > 5 || calm) { e = 30; rest = true; } }
+    return { e, r, a, rest, done: !o.loop && e >= o.w && r < .2 };
+  }
+  /** Draws it centered on x, y. Gives back { done, rest }: whether it shows its ending, and whether it has stopped moving. */
+  draw(ctx, now, { size = 48, x = size / 2, y = size / 2, color: ink = '#fff', background = '#1b1b1e', cycle = false, calm = false } = {}) {
+    const f = this.at(now, cycle, calm);
+    ctx.save(); ctx.globalAlpha *= f.a; ctx.translate(x, y); paint(ctx, this.o, f.e, f.r, size, ink, background); ctx.restore();
+    return { done: f.done, rest: f.rest };
+  }
+}
+
 // ---- <agent-state name="matching" size="32" label done cycle>
 const inBrowser = typeof HTMLElement !== 'undefined';
-const live = new Set(); let raf = 0;
+const live = new Set(), now = () => performance.now() / 1000; let raf = 0;
 const still = inBrowser && matchMedia('(prefers-reduced-motion: reduce)');
 const watch = inBrowser && new IntersectionObserver(list => { for (const x of list) x.target._seen = x.isIntersecting; wake(); }, { rootMargin: '60px' });
 function wake() { if (!raf && live.size) raf = requestAnimationFrame(tick); }
@@ -78,18 +109,20 @@ agent-state .as-done .as-end>span+span{opacity:1;transform:none}
 export const AgentState = inBrowser ? class AgentState extends HTMLElement {
   static observedAttributes = ['name', 'size', 'label', 'done', 'cycle', 'color', 'background'];
   connectedCallback() {
+    this._p = null;
     if (!document.getElementById('agent-state-css')) document.head.append(Object.assign(document.createElement('style'), { id: 'agent-state-css', textContent: CSS }));
     this._cv ||= document.createElement('canvas'); this._cv.setAttribute('aria-hidden', 'true');
-    this._t0 = performance.now() / 1000 - (+this.getAttribute('offset') || 0); this._end = this._is('done') ? -1e9 : Infinity;
+    this._t0 = now() - (+this.getAttribute('offset') || 0);
     this._build(); live.add(this); watch.observe(this); wake();
   }
   disconnectedCallback() { page.late.delete(this); live.delete(this); watch.unobserve(this); }
   _is(k) { const v = this.getAttribute(k); return v !== null && v !== 'false'; }   // some versions of React write done="false"
-  _late() { if (this.isConnected) { this._t0 = performance.now() / 1000; this._build(); wake(); } }
-  attributeChangedCallback(k, was, now) {
-    if (!this._cv || was === now || !this.isConnected) return;
-    if (k === 'done') { const on = this._is('done'); if (on === (was !== null && was !== 'false')) return; if (on) this._finish(); else this._start(); }
-    else { if (k === 'name') { this._t0 = performance.now() / 1000; if (this._end !== Infinity) this._end = -1e9; } this._build(); }
+  _check(wait) { setTimeout(() => { if (this._p && this.isConnected) this._say(this._p.at(now(), this._is('cycle'), still.matches).done); }, Math.max(0, wait) * 1000 + 20); }   // so it says it's done on time, even off screen
+  _late() { if (this.isConnected) { this._t0 = now(); this._build(); wake(); } }
+  attributeChangedCallback(k, was, is) {
+    if (!this._cv || was === is || !this.isConnected) return;
+    if (k === 'done') { const on = this._is('done'); if (on === (was !== null && was !== 'false')) return; if (this._p) { if (on) this._p.finish(now()); else this._p.restart(now()); this._check(on ? this._p.end - now() + (this._o.w || 0) : 0); } }
+    else { if (k === 'name') { this._t0 = now(); this._p = null; } this._build(); }
     this._rest = false; wake();
   }
   /** Plays its ending, less than a second from now. The same as setting the `done` attribute. */
@@ -102,19 +135,12 @@ export const AgentState = inBrowser ? class AgentState extends HTMLElement {
     for (let n = this; n && !this._bg; n = n.parentElement || n.getRootNode().host) { const c = getComputedStyle(n).backgroundColor; if (c && !/^rgba\(.*, 0\)$|transparent/.test(c)) this._bg = c; }
     this._bg ||= '#fff'; this._rest = false; wake();
   }
-  _start() { this._t0 = performance.now() / 1000; this._end = Infinity; }
-  _finish() {
-    const o = this._o, t = performance.now() / 1000; if (!o || o.loop) { this._end = -1e9; return; }
-    let [e, r0, a0 = 1] = work(o, t - this._t0);
-    if (r0 >= 0) { const d = r0 * .5; this._from = { e, t, d, r: r0 }; this._end = t + d; return; }   // caught while starting over: go back the way it came
-    if (o.beat) e = -mod(-e, o.beat);
-    const d = Math.max(Math.min(-e, .8), a0 < 1 ? .2 : 0); this._from = { e, t, d, a: a0 }; this._end = t + d;   // whatever is left of the beat, in .8 seconds at most
-  }
   _build() {
-    const name = this.getAttribute('name') || ALL.keys().next().value, o = this._o = ALL.get(name), s = this._size = +this.getAttribute('size') || 32, d = Math.min(3, devicePixelRatio || 1), cv = this._cv;
+    const name = this.getAttribute('name') || ALL.keys().next().value, o = ALL.get(name), s = this._size = +this.getAttribute('size') || 32, d = Math.min(3, devicePixelRatio || 1), cv = this._cv;
     cv.width = cv.height = Math.round(s * d); cv.style.width = cv.style.height = s + 'px'; this._x = cv.getContext('2d');
     this.setAttribute('role', 'img'); this.replaceChildren(cv); this._word = null; this._isDone = null; page.late.delete(this);
-    if (!o) { page.late.add(this); setTimeout(() => { if (page.late.has(this) && this.getAttribute('name') === name) console.warn(`agent-states: "${name}" is not on this page. Check the name, or add its file`); }, 3000); return; }   // its file may still be on the way
+    if (!o) { this._o = this._p = null; page.late.add(this); setTimeout(() => { if (page.late.has(this) && this.getAttribute('name') === name) console.warn(`agent-states: "${name}" is not on this page. Check the name, or add its file`); }, 3000); return; }   // its file may still be on the way
+    this._o = o; this._p ||= new Player(name, this._t0, this._is('done'));
     this.setAttribute('aria-label', o.b && this._is('done') ? o.b : o.a);
     if (this._is('label')) {
       const w = this._word = document.createElement('span'), span = t => Object.assign(document.createElement('span'), { textContent: t }), k = o.loop ? o.a.length : o.keep;
@@ -126,15 +152,11 @@ export const AgentState = inBrowser ? class AgentState extends HTMLElement {
   }
   _say(done) { if (done === this._isDone) return; this._isDone = done; const o = this._o; this.setAttribute('aria-label', done ? o.b : o.a); if (this._word) this._word.classList.toggle('as-done', done); this.dispatchEvent(new CustomEvent(done ? 'done' : 'working')); }
   _frame(t) {
-    if (this._rest || !this._o) return false;
-    const o = this._o, x = this._x, cv = this._cv; let e, r = -1, a = 1, rest = false;
-    if (o.loop) e = still.matches ? (rest = true, o.still || 1) : t - this._t0;
-    else if (this._is('cycle') && !still.matches) { e = mod(t - this._t0, CYC) - o.W; if (e >= o.D) r = e - o.D; }
-    else if (t < this._end) { if (this._end === Infinity) [e, r, a = 1] = work(o, t - this._t0); else { const f = this._from; e = Math.min(NEAR, f.e * (1 - (t - f.t) / f.d)); r = f.r ? f.r * Math.max(0, 1 - (t - f.t) / f.d) : -2; if (f.a < 1) a = 1 - (1 - f.a) * Math.max(0, 1 - (t - f.t) / .2); } if (still.matches) { rest = true; e = -o.W * .4; r = -1; } }
-    else { e = Math.min(30, t - this._end); if (e > 5 || still.matches) { e = 30; rest = true; } }
+    if (this._rest || !this._p) return false;
+    const x = this._x, cv = this._cv, { e, r, a, rest, done } = this._p.at(t, this._is('cycle'), still.matches);
     x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height); x.globalAlpha = a; x.translate(cv.width / 2, cv.height / 2);
-    paint(x, o, e, r, cv.width, this._ink, this._bg);
-    this._say(!o.loop && e >= o.w && r < .2); this._rest = rest; return !rest;
+    paint(x, this._o, e, r, cv.width, this._ink, this._bg);
+    this._say(done); this._rest = rest; return !rest;
   }
 } : null;
 if (inBrowser && !customElements.get('agent-state')) customElements.define('agent-state', AgentState);

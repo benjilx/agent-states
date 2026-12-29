@@ -9,6 +9,9 @@
       "types": "./src/index.d.ts",
       "default": "./src/index.js"
     },
+    "./react": {
+      "types": "./src/react.d.ts"
+    },
     "./dist/*": "./dist/*",
     "./package.json": "./package.json",
     "./*": {
@@ -25,7 +28,7 @@
   ],
   "scripts": {
     "test": "node --test",
-    "build": "npx esbuild src/index.js --bundle --minify --charset=utf8 --target=es2022 --format=iife --global-name=AgentStates --banner:js='/*! Agent States. Copyright (c) 2026 Ben Gordon (Benji, @benjix). GPL-3.0-only */' --outfile=dist/agent-states.js"
+    "build": "npx esbuild src/index.js --bundle --minify --charset=utf8 --target=es2019 --format=iife --global-name=AgentStates --banner:js='/*! Agent States. Copyright (c) 2026 Ben Gordon (Benji, @benjix). GPL-3.0-only */' --outfile=dist/agent-states.js"
   },
   "keywords": [
     "agent",
@@ -36,7 +39,10 @@
     "icons",
     "animation",
     "canvas",
-    "web component"
+    "web component",
+    "react",
+    "swiftui",
+    "ios"
   ],
   "author": "Ben Gordon (https://x.com/benjix)",
   "license": "GPL-3.0-only",
@@ -45,5 +51,11 @@
     "./src/core.js",
     "./src/loaders/**/*.js",
     "./dist/**/*.js"
-  ]
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/benjilx/agent-states.git"
+  },
+  "homepage": "https://github.com/benjilx/agent-states",
+  "bugs": "https://github.com/benjilx/agent-states/issues"
 }

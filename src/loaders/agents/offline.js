@@ -3,4 +3,4 @@
 import { add } from '../../core.js';
 import { offline } from '../../states/agents-b.js';
 add('agents', 'offline', offline);
-export { draw, AgentState } from '../../core.js';
+export { draw, Player, AgentState } from '../../core.js';

@@ -3,4 +3,4 @@
 import { add } from '../../core.js';
 import { waiting } from '../../states/agents-a.js';
 add('agents', 'waiting', waiting);
-export { draw, AgentState } from '../../core.js';
+export { draw, Player, AgentState } from '../../core.js';

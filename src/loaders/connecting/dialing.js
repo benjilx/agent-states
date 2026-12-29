@@ -3,4 +3,4 @@
 import { add } from '../../core.js';
 import { dialing } from '../../states/connecting.js';
 add('connecting', 'dialing', dialing);
-export { draw, AgentState } from '../../core.js';
+export { draw, Player, AgentState } from '../../core.js';

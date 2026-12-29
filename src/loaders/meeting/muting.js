@@ -3,4 +3,4 @@
 import { add } from '../../core.js';
 import { muting } from '../../states/meeting.js';
 add('meeting', 'muting', muting);
-export { draw, AgentState } from '../../core.js';
+export { draw, Player, AgentState } from '../../core.js';

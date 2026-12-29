@@ -3,4 +3,4 @@
 import { add } from '../../core.js';
 import { sharing } from '../../states/sending.js';
 add('sending', 'sharing', sharing);
-export { draw, AgentState } from '../../core.js';
+export { draw, Player, AgentState } from '../../core.js';

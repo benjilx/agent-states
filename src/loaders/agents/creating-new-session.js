@@ -3,4 +3,4 @@
 import { add } from '../../core.js';
 import { creatingNewSession } from '../../states/agents-b.js';
 add('agents', 'creating-new-session', creatingNewSession);
-export { draw, AgentState } from '../../core.js';
+export { draw, Player, AgentState } from '../../core.js';

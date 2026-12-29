@@ -4,21 +4,21 @@
 
 156 animated icons for what an AI agent is doing. Each one works, then finishes: Sending becomes Sent, Encrypting becomes Encrypted.
 
-One dot does the work in all of them. No dependencies, no images, 37 KB zipped.
+Works on the web and in iPhone apps. No dependencies. 38 KB zipped for all of them, or about 4 KB for one.
 
-Take all 156, or [just the one you need](#all-156). One is about 4 KB zipped.
+[Web](#web) · [React and Vue](#react-and-vue) · [iPhone and iPad](#iphone-and-ipad) · [Android and other apps](#android-and-other-apps) · [Pictures](#pictures) · [All 156](#all-156)
 
-To see them big, open `index.html` and click any of them.
+## Web
 
-## Use it
+Download [`agent-states.js`](dist/agent-states.js) and add two lines:
 
 ```html
 <script src="agent-states.js"></script>
 
-<agent-state name="matching" label></agent-state>
+<agent-state name="searching/matching" label></agent-state>
 ```
 
-Get `agent-states.js` from [`dist`](dist/agent-states.js), or install from GitHub:
+Or install it from GitHub:
 
 ```sh
 npm install benjilx/agent-states
@@ -28,39 +28,19 @@ npm install benjilx/agent-states
 import 'agent-states';
 ```
 
-### Just one
-
-Every loader has its own file. Click its name in [the list](#all-156), download it, and add it:
-
-```html
-<script src="matching.js"></script>
-
-<agent-state name="searching/matching" label></agent-state>
-```
-
-Or with npm:
+**Only need one?** Every icon has its own file. Click it in [the list](#all-156), or import it by name. Add as many as you like.
 
 ```js
 import 'agent-states/searching/matching';
 ```
 
-Add as many as you like. They share one `<agent-state>`.
+When your agent finishes:
 
-### As a picture
-
-For slides, docs, or anywhere code won't run, every loader also comes as a moving picture with a transparent background, in white and in black. They're WebP files, under each one in [the list](#all-156).
-
-### In React
-
-```jsx
-import 'agent-states/searching/matching';
-
-export const Status = ({ done }) => <agent-state name="searching/matching" label done={done} />;
+```js
+document.querySelector('agent-state').finish();
 ```
 
-### Options
-
-It has no background of its own. It takes its color from your text and sits on whatever is behind it, in light and dark.
+It plays the ending and sends a `done` event, all in a second or two. `restart()` goes back to work.
 
 | Attribute | What it does |
 |---|---|
@@ -71,23 +51,52 @@ It has no background of its own. It takes its color from your text and sits on w
 | `cycle` | Works, finishes, and starts over, for demos |
 | `color`, `background` | Set them by hand |
 
-When your agent finishes:
+It has no background of its own. It takes its color from your text and sits on whatever is behind it, in light and dark. If you change your theme by hand, call `refresh()`.
 
-```js
-document.querySelector('agent-state').finish();
+## React and Vue
+
+```jsx
+import 'agent-states/searching/matching';
+
+export const Status = ({ done }) => <agent-state name="searching/matching" label done={done} />;
 ```
 
-`finish()` ends within a second and sends a `done` event. `restart()` goes back to work. If you change your theme by hand, call `refresh()`.
+In Next.js, put `'use client'` at the top of that file. For TypeScript, add `import type {} from 'agent-states/react'` once.
 
-## On your own canvas
+In Vue, use the same tag with `:done="done"`, and tell Vue it isn't a Vue component: `isCustomElement: tag => tag === 'agent-state'`.
 
-```js
-import { draw } from 'agent-states';
+## iPhone and iPad
 
-draw(ctx, 'sending/sharing', seconds, { size: 64, color: '#fff', background: '#1b1b1e' });
+In Xcode, choose File > Add Package Dependencies and paste `https://github.com/benjilx/agent-states`. For iOS 15 and later.
+
+```swift
+import AgentStates
+
+AgentState("searching/matching", label: true, done: finished)
 ```
 
-`mode` can be `working`, `done`, or `cycle`. The background matters: some shapes cut into others with it.
+It's drawn natively, with no web view.
+
+## Android and other apps
+
+In Android, React Native, or Flutter, put the two web lines in a web view, or use a picture.
+
+## Pictures
+
+For slides, docs, and anywhere code won't run, every icon also comes as a moving picture with a transparent background, in white and in black. They're WebP files, under each icon in [the list](#all-156).
+
+## Your own canvas
+
+```js
+import { Player } from 'agent-states';
+
+const icon = new Player('searching/matching', seconds);
+
+icon.draw(ctx, seconds, { size: 64, color: '#fff', background: '#1b1b1e' });   // every frame
+icon.finish(seconds);
+```
+
+The background matters here: some shapes cut into others with it.
 
 ## All 156
 

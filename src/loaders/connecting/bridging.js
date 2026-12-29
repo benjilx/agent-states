@@ -3,4 +3,4 @@
 import { add } from '../../core.js';
 import { bridging } from '../../states/connecting.js';
 add('connecting', 'bridging', bridging);
-export { draw, AgentState } from '../../core.js';
+export { draw, Player, AgentState } from '../../core.js';

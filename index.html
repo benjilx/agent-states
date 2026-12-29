@@ -27,8 +27,8 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 dialog[open]{animation:up .28s cubic-bezier(.16,1,.3,1),in .1s linear}
 @keyframes up{from{transform:translateY(12px)}}
 @keyframes in{from{opacity:0}}
-#big{display:grid;place-items:center;height:236px;font-size:26px;font-weight:600;letter-spacing:-.015em}
-#big agent-state{flex-direction:column;gap:14px}
+#big{display:grid;place-items:center;height:236px;font-size:28px;font-weight:600;letter-spacing:-.015em}
+#big agent-state{gap:18px}
 #ways{padding:20px 20px 22px;display:grid;gap:16px}
 #ways h2{font-size:14px;font-weight:600;margin-bottom:6px}
 #ways .code{min-height:44px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--ink) 6%,transparent);font:13px/1.55 ui-monospace,Menlo,monospace;letter-spacing:0;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -43,6 +43,7 @@ dialog[open]{animation:up .28s cubic-bezier(.16,1,.3,1),in .1s linear}
 #shut svg{width:14px;height:14px}
 footer{color:var(--soft);margin-top:40px;font-size:14px}
 a{color:inherit}
+@media(max-width:480px){#big{font-size:22px;height:200px}#big agent-state{gap:12px}}
 @media(max-width:600px){body{padding:40px 16px 64px}h1{font-size:32px}}
 @media(prefers-reduced-motion:reduce){#copied{transition:none}dialog[open]{animation:none}}
 </style>
@@ -50,7 +51,7 @@ a{color:inherit}
 <body>
 <header>
   <h1>Agent States</h1>
-  <p>156 animated icons for what an agent is doing. Click one to use it by itself.</p>
+  <p>156 animated icons for what an agent is doing. Pick one to use it by itself.</p>
 </header>
 <main></main>
 <footer>Made by <a href="https://x.com/benjix">Benji</a>. GPL-3.0. For use in a closed product, <a href="https://x.com/benjix">ask for a commercial license</a>.</footer>
@@ -84,7 +85,7 @@ code.forEach(b => b.onclick = () => copy(b.textContent, 'Copied'));
 function show() {
   const s = states.find(s => s.id === location.hash.slice(1)); if (!s) { if (box.open) box.close(); return; }
   const { color, background } = sets[s.set], big = $('#big'), tag = `<agent-state name="${s.id}" label></agent-state>`;
-  big.style.cssText = $('#shut').style.cssText = `color:${color}`; big.style.background = background; big.replaceChildren(icon(s.id, 96, background, 0));
+  big.style.cssText = $('#shut').style.cssText = `color:${color}`; big.style.background = background; big.replaceChildren(icon(s.id, innerWidth < 480 ? 68 : 92, background, 0));
   code[0].textContent = `<script src="${s.name}.js"><\/script>\n${tag}`;
   code[1].textContent = `import 'agent-states/${s.id}';`;
   for (const ink of ['white', 'black']) { const a = $('#' + ink); a.href = a.firstChild.src = `transparent/${s.id}-${ink}.webp`; a.download = `${s.name}-${ink}.webp`; }
