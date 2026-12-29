@@ -77,6 +77,17 @@ const Rng = (c, x, y, R, col, lw = LW, a0 = 0, a1 = 7) => {
 const bnc = (z, h, T = 0.26, d = 4.5) => z <= 0 ? 0 : h * Math.abs(Math.sin(z * PI / T)) * Math.exp(-z * d) * (1 - sst(pr(z, 2 * T, T)));
 const DQ = (o, e, a, d) => sst(pr(e, a, d)) - sst(pr(e, o.D, 0.26));
 const pulse = (a) => a <= 0 ? 0 : sst(a / 0.13) * Math.exp(-Math.max(0, a - 0.13) / 0.13);
+const polyAt = (P, h) => {
+  for (let i = 0; i < P.length - 1; i++) {
+    const L = Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]);
+    if (h <= L || i === P.length - 2) {
+      const k = clamp(h / L);
+      return [mix(P[i][0], P[i + 1][0], k), mix(P[i][1], P[i + 1][1], k), i];
+    }
+    h -= L;
+  }
+};
+const polyLen = (P) => P.slice(1).reduce((a, q, i) => a + Math.hypot(q[0] - P[i][0], q[1] - P[i][1]), 0);
 const seg2 = (p) => mix(p, sst(p), 0.6);
 const sq = (c, x, y, S, R, col, dash) => {
   c.save();
@@ -137,6 +148,8 @@ export {
   nd,
   outE,
   ph,
+  polyAt,
+  polyLen,
   pr,
   pulse,
   seg2,

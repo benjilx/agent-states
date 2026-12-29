@@ -1,5 +1,5 @@
 export interface StateInfo { id: string; set: string; name: string; working: string; done: string | null }
-/** All 101 states, in order. */
+/** All 156 states, in order. */
 export const states: StateInfo[];
 /** The sets, each with the two colors it was first drawn in. */
 export const sets: Record<string, { color: string; background: string; states: Record<string, unknown> }>;

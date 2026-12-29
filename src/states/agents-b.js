@@ -8,6 +8,7 @@ const TAU = PI * 2;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const prog = (t, a, b) => clamp((t - a) / (b - a));
 const lerp = (a, b, p) => a + (b - a) * p;
+const mod = (a, n) => (a % n + n) % n;
 const eo = (p) => 1 - Math.pow(1 - clamp(p), 3);
 const eio = (p) => {
   p = clamp(p);
@@ -55,11 +56,38 @@ const seg = (a, b, c, d, w, col) => {
   x.lineTo(c, d);
   strokeC(col, w);
 };
+const bar = (cx, cy, w, h, col) => {
+  if (w <= 0.05 || h <= 0.05) return;
+  x.beginPath();
+  x.roundRect(cx - w / 2, cy - h / 2, w, h, Math.min(w, h) / 2);
+  fillC(col);
+};
 const bez = (p0, c, p1, t) => [(1 - t) * (1 - t) * p0[0] + 2 * t * (1 - t) * c[0] + t * t * p1[0], (1 - t) * (1 - t) * p0[1] + 2 * t * (1 - t) * c[1] + t * t * p1[1]];
 const hsh = (n) => {
   const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
   return s - Math.floor(s);
 };
+function cDone(u) {
+  const R = 21;
+  const pre = false ? 0 : Math.sin(PI * prog(u, 0.08, 0.4));
+  const c = false ? 1 : eio(prog(u, 0.34, 0.74)) * (1 - eio(prog(u, 3.35, 3.9)));
+  const k = prog(u, 0.7, 1.25), pop = false ? 1 : 1 + 0.11 * Math.sin(PI * k) * (1 - k);
+  const Ro = lerp(R + LW / 2 + 1.6 * pre, 13, c), th = lerp(LW, 13, c), Ri = Ro - th;
+  if (Ri > 0.3) {
+    ring(0, 0, (Ro + Ri) / 2, Ro - Ri);
+    dot(0, 0, lerp(DOT, 13, c));
+  } else dot(0, 0, Ro * pop);
+  if (false) return;
+  const p = prog(u, 0.72, 1.45);
+  if (p > 0 && p < 1) {
+    const e = eo(p);
+    ring(0, 0, 15 + 12 * e, 1.8 * (1 - p), A(0.42 * (1 - p) * clamp(p * 6)));
+    for (let j = 0; j < 8; j++) {
+      const a = j * PI / 4 + PI / 8, r = 19 + 17 * e;
+      dot(Math.cos(a) * r, Math.sin(a) * r, 2.3 * Math.sin(PI * p) * (1 - 0.35 * p), A(0.95 - 0.5 * p));
+    }
+  }
+}
 const SC = { R: 22, n: 12, to: 4 };
 function cSched(u) {
   const R = SC.R, back = eio(prog(u, 3.3, 3.85));
@@ -138,6 +166,120 @@ function cOffline(u) {
     ring(0, 0, DOT + 3 + 9 * eo(p), 1.6, A(0.5 * (1 - p)));
     x.restore();
   });
+}
+const DG = { m: [0, -15], R: 12.5, s: [[-26, 21], [0, 21], [26, 21]], r: 7, go: [0.28, 0.4, 0.52], T: 0.46, back: [3, 3.1, 3.2], BT: 0.42 };
+function cDeleg(u) {
+  const M = DG.m;
+  ring(M[0], M[1], DG.R, 3.6, INKC);
+  DG.s.forEach(([sx, sy], i) => {
+    const dx = sx - M[0], dy = sy - M[1], l = Math.hypot(dx, dy), ux = dx / l, uy = dy / l;
+    const go = eio(prog(u, DG.go[i], DG.go[i] + DG.T)), bk = eio(prog(u, DG.back[i], DG.back[i] + DG.BT));
+    const d = l * go * (1 - bk), a0 = DG.R + 3.4, a1 = l - DG.r - 3.2;
+    const lit = eo(prog(go, 0.86, 1)) * (1 - eo(prog(bk, 0, 0.3)));
+    if (d > a0 + 0.3) seg(M[0] + ux * a0, M[1] + uy * a0, M[0] + ux * Math.min(d, a1), M[1] + uy * Math.min(d, a1), 2.2, A(0.5));
+    const pulse = Math.sin(PI * prog(u, DG.go[i] + DG.T * 0.86, DG.go[i] + DG.T * 0.86 + 0.3));
+    const grow = bo(prog(go, 0.78, 1), 1.6) * (1 - eio(prog(bk, 0, 0.35)));
+    if (grow > 0.02) ring(sx, sy, DG.r * grow + 1.5 * pulse, 2.8, INKC);
+    if (go > 0 && bk < 1) {
+      const work = lit * (0.5 + 0.5 * Math.sin(TAU * (u - 0.25 * i))), bud = clamp((d - 7.6) / 3.4);
+      dot(M[0] + ux * d, M[1] + uy * d, (3 + 0.6 * work) * bud);
+    }
+  });
+  dot(M[0], M[1], 4.2);
+}
+const RV = { W: [42, 30, 38], x0: -21, h: 3.8, d: 4.2, pitch: 10, fade: [12, 24] };
+const RVT = [
+  ["r", 0.04, 0.88, 0, 0, 1],
+  ["b", 0.88, 1.3, 0],
+  ["r", 1.3, 1.92, 1, 0, 1],
+  ["b", 1.92, 2.34, 1],
+  ["r", 2.34, 2.76, 2, 0, 0.55],
+  ["r", 3.2, 3.56, 2, 0.55, 1],
+  ["b", 3.56, 3.98, 2]
+];
+const trap = (p, r = 0.3) => {
+  p = clamp(p);
+  const V = 1 / (1 - r), f = (q) => q < r ? V * (q / 2 - r / (2 * PI) * Math.sin(PI * q / r)) : V * (r / 2 + q - r);
+  return p <= 0.5 ? f(p) : 1 - f(1 - p);
+};
+function rvState(u) {
+  let sc = 0, cur = 0, frac = 0, hx = RV.x0;
+  for (const s of RVT) {
+    if (u < s[1]) break;
+    if (s[0] === "r") {
+      cur = s[3];
+      frac = lerp(s[4], s[5], trap(prog(u, s[1], s[2])));
+      hx = RV.x0 + RV.W[cur] * frac;
+    } else {
+      const l = s[3], e = sio(prog(u, s[1], s[2]));
+      sc = l + e;
+      cur = l;
+      frac = 1;
+      hx = lerp(RV.x0 + RV.W[l], RV.x0, e);
+      if (u >= s[2]) {
+        sc = l + 1;
+        cur = l + 1;
+        frac = 0;
+        hx = RV.x0;
+      }
+    }
+  }
+  const look = sio(prog(u, 2.76, 2.95)) * (1 - sio(prog(u, 3.02, 3.26)));
+  return { sc, cur, frac, hx, look };
+}
+function cReview(u) {
+  const st = rvState(u), n0 = Math.floor(st.sc);
+  for (let n = n0 - 3; n <= n0 + 3; n++) {
+    const y = (n - st.sc) * RV.pitch, ay = Math.abs(y);
+    if (ay >= RV.fade[1]) continue;
+    const fa = sio(clamp((RV.fade[1] - ay) / (RV.fade[1] - RV.fade[0]))), w = RV.W[mod(n, 3)];
+    bar(RV.x0 + w / 2, y, w, RV.h, A(0.24 * fa));
+    const wl = w * (n < st.cur ? 1 : n > st.cur ? 0 : st.frac);
+    if (wl > RV.h) bar(RV.x0 + wl / 2, y, wl, RV.h, A(0.92 * fa));
+  }
+  dot(st.hx, 0, RV.d * (1 + 0.36 * st.look));
+}
+const FL = { R: 21, n: 9, t0: 0.5, g: 320, floor: 28 };
+function cFail(u) {
+  const R = FL.R;
+  if (u < FL.t0) {
+    const strain = Math.sin(PI * prog(u, 0.06, 0.5)), tr = 0.9 * Math.sin(TAU * u * 15) * prog(u, 0.15, 0.5);
+    ring(tr, 0, R, LW);
+    dot(tr * 0.5, 0, DOT * (1 + 0.16 * strain));
+    return;
+  }
+  if (u < 3.3) {
+    const tau = u - FL.t0;
+    for (let i = 0; i < FL.n; i++) {
+      const a0 = -PI / 2 + i * TAU / FL.n + 0.05, a1 = a0 + TAU / FL.n - 0.1, am = (a0 + a1) / 2, h1 = hsh(i + 7), h2 = hsh(i + 19);
+      const v = 16 + 16 * h1, dx = Math.cos(am) * v * tau, dy = Math.sin(am) * v * tau - 38 * tau + 0.5 * FL.g * tau * tau;
+      const mx = Math.cos(am) * R, my = Math.sin(am) * R, al = 1 - clamp((my + dy - 20) / 16);
+      if (al <= 0.01) continue;
+      x.save();
+      x.translate(mx + dx, my + dy);
+      x.rotate((h2 - 0.5) * 8 * tau);
+      x.translate(-mx, -my);
+      x.beginPath();
+      x.arc(0, 0, R, a0, a1);
+      strokeC(A(al), LW);
+      x.restore();
+    }
+    const fy2 = FL.floor - DOT, tl = Math.sqrt(2 * fy2 / FL.g), td = u - FL.t0 - 0.06;
+    let y = 0, flat = 0;
+    if (td > 0 && td < tl) y = 0.5 * FL.g * td * td;
+    else if (td >= tl) {
+      const b = td - tl;
+      y = fy2 - (b < 0.24 ? 4.5 * Math.sin(PI * b / 0.24) : 0);
+      flat = spr(prog(b, 0.2, 0.6), 9, 5.5);
+    }
+    const w2 = lerp(DOT * 2, 21, flat), hh2 = lerp(DOT * 2, 5, flat);
+    bar(0, y + DOT - hh2 / 2, w2, hh2, INKC);
+    return;
+  }
+  const p = eio(prog(u, 3.3, 3.85)), s = spr(prog(u, 3.4, 3.95), 10, 6);
+  ring(0, 0, R * lerp(0.8, 1, s), LW, A(clamp((u - 3.35) / 0.3)));
+  const fy = FL.floor - DOT, w = lerp(21, DOT * 2, p), hh = lerp(5, DOT * 2, p);
+  bar(0, lerp(fy + DOT - 2.5, 0, p), w, hh, INKC);
 }
 const ES = { c: [[-26, 17], [-9, 7], [16, -7]], r: [5.5, 9, 14], w: [2.4, 3, LW], d: [3, 4.4, 6.5], hop: [[0.3, 0.72], [1, 1.45]], back: [3.1, 3.8] };
 function cEscal(u) {
@@ -247,29 +389,45 @@ function cNewSess(u) {
   dot(-dd, 0, rd, A(la));
   dot(dd, 0, rd * (1 + 0.12 * pop));
 }
-export default {
-  "escalating": { a: "Escalating", loop: 4, box: 88, draw(c, u) {
-    x = c;
-    cEscal(u);
-  } },
-  "scheduled": { a: "Scheduled", loop: 4, box: 88, draw(c, u) {
-    x = c;
-    cSched(u);
-  } },
-  "creating-new-session": { a: "Creating new session", loop: 4, box: 88, draw(c, u) {
-    x = c;
-    cNewSess(u);
-  } },
-  "queued": { a: "Queued", loop: 4, box: 88, draw(c, u) {
-    x = c;
-    cQueue(u);
-  } },
-  "pairing": { a: "Pairing", loop: 4, box: 88, draw(c, u) {
-    x = c;
-    cPair(u);
-  } },
-  "offline": { a: "Offline", loop: 4, box: 88, draw(c, u) {
-    x = c;
-    cOffline(u);
-  } }
-};
+export const escalating = { a: "Escalating", loop: 4, box: 88, draw(c, u) {
+  x = c;
+  cEscal(u);
+} };
+export const scheduled = { a: "Scheduled", loop: 4, box: 88, draw(c, u) {
+  x = c;
+  cSched(u);
+} };
+export const creatingNewSession = { a: "Creating new session", loop: 4, box: 88, draw(c, u) {
+  x = c;
+  cNewSess(u);
+} };
+export const reviewing = { a: "Reviewing", loop: 4, box: 88, draw(c, u) {
+  x = c;
+  cReview(u);
+} };
+export const delegating = { a: "Delegating", loop: 4, box: 88, draw(c, u) {
+  x = c;
+  cDeleg(u);
+} };
+export const queued = { a: "Queued", loop: 4, box: 88, draw(c, u) {
+  x = c;
+  cQueue(u);
+} };
+export const pairing = { a: "Pairing", loop: 4, box: 88, draw(c, u) {
+  x = c;
+  cPair(u);
+} };
+export const failed = { a: "Failed", loop: 4, box: 98, draw(c, u) {
+  x = c;
+  cFail(u);
+} };
+export const offline = { a: "Offline", loop: 4, box: 88, draw(c, u) {
+  x = c;
+  cOffline(u);
+} };
+export const done = { a: "Done", loop: 4, box: 88, draw(c, u) {
+  x = c;
+  cDone(u);
+} };
+
+export default { escalating, scheduled, 'creating-new-session': creatingNewSession, reviewing, delegating, queued, pairing, failed, offline, done };

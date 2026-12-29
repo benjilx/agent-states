@@ -1,7 +1,7 @@
 {
   "name": "agent-states",
   "version": "1.0.0",
-  "description": "101 animated icons for what an AI agent is doing. No dependencies.",
+  "description": "156 animated icons for what an AI agent is doing. No dependencies.",
   "type": "module",
   "main": "src/index.js",
   "exports": {
@@ -9,7 +9,12 @@
       "types": "./src/index.d.ts",
       "default": "./src/index.js"
     },
-    "./dist/agent-states.js": "./dist/agent-states.js"
+    "./dist/*": "./dist/*",
+    "./package.json": "./package.json",
+    "./*": {
+      "types": "./src/loader.d.ts",
+      "default": "./src/loaders/*.js"
+    }
   },
   "types": "src/index.d.ts",
   "files": [
@@ -37,6 +42,8 @@
   "license": "GPL-3.0-only",
   "sideEffects": [
     "./src/index.js",
-    "./dist/agent-states.js"
+    "./src/core.js",
+    "./src/loaders/**/*.js",
+    "./dist/**/*.js"
   ]
 }

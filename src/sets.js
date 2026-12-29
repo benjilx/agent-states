@@ -18,6 +18,7 @@ import securing from './states/securing.js';
 import sending from './states/sending.js';
 import waiting from './states/waiting.js';
 import delegating from './states/delegating.js';
+import meeting from './states/meeting.js';
 import booking from './states/booking.js';
 import paying from './states/paying.js';
 import ordered from './states/ordered.js';
@@ -41,9 +42,10 @@ export const SETS = {
   sending: { color: '#ffffff', background: '#9c1b2c', states: sending },
   waiting: { color: '#ffffff', background: '#cf4a0a', states: waiting },
   delegating: { color: '#ffffff', background: '#0a1034', states: delegating },
+  meeting: { color: '#061a04', background: '#62df47', states: meeting },
   booking: { color: '#ffffff', background: '#603719', states: booking },
   paying: { color: '#111214', background: '#ffffff', states: paying },
   ordered: { color: '#ffffff', background: '#0f9fae', states: ordered },
   arriving: { color: '#141c06', background: '#d0e985', states: arriving },
-  photos: { color: '#ffffff', background: '#2c2c30', states: photos },
+  photos: { color: '#ffffff', background: '#e06c45', states: photos },
 };

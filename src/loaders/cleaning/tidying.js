@@ -1,0 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (c) 2026 Ben Gordon (Benji, @benjix)
+import { add } from '../../core.js';
+import { tidying } from '../../states/cleaning.js';
+add('cleaning', 'tidying', tidying);
+export { draw, AgentState } from '../../core.js';

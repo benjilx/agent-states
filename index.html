@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Agent States</title>
-<meta name="description" content="101 animated icons for what an AI agent is doing.">
+<meta name="description" content="156 animated icons for what an AI agent is doing.">
 <style>
 *{box-sizing:border-box;margin:0}
 html{color-scheme:light dark;--bg:#fff;--ink:#111214;--soft:#62646b;--line:#e4e5ea}
@@ -12,7 +12,7 @@ html{color-scheme:light dark;--bg:#fff;--ink:#111214;--soft:#62646b;--line:#e4e5
 body{background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding:64px 24px 80px}
 main,header,footer{max-width:1280px;margin:0 auto}
 h1{font-size:40px;line-height:1.1;font-weight:650;letter-spacing:-.02em}
-header p{color:var(--soft);margin-top:12px;max-width:52ch}
+header p{color:var(--soft);margin-top:12px;max-width:64ch}
 header{margin-bottom:40px}
 main{columns:4 270px;column-gap:16px}
 section{break-inside:avoid;margin-bottom:16px;border-radius:24px;padding:10px}
@@ -22,38 +22,80 @@ button:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
 agent-state{gap:14px}
 #copied{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font:13px/1.4 ui-monospace,Menlo,monospace;opacity:0;transition:opacity .18s,transform .3s cubic-bezier(.16,1,.3,1);pointer-events:none;max-width:calc(100vw - 32px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #copied.on{opacity:1;transform:translate(-50%,0)}
+dialog{margin:auto;border:0;padding:0;width:min(560px,calc(100vw - 32px));max-height:calc(100dvh - 32px);border-radius:28px;background:var(--bg);color:var(--ink);overflow:auto;box-shadow:0 0 0 1px var(--line),0 24px 64px rgba(0,0,0,.28)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog[open]{animation:up .28s cubic-bezier(.16,1,.3,1),in .1s linear}
+@keyframes up{from{transform:translateY(12px)}}
+@keyframes in{from{opacity:0}}
+#big{display:grid;place-items:center;height:236px;font-size:26px;font-weight:600;letter-spacing:-.015em}
+#big agent-state{flex-direction:column;gap:14px}
+#ways{padding:20px 20px 22px;display:grid;gap:16px}
+#ways h2{font-size:14px;font-weight:600;margin-bottom:6px}
+#ways .code{min-height:44px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--ink) 6%,transparent);font:13px/1.55 ui-monospace,Menlo,monospace;letter-spacing:0;white-space:pre-wrap;overflow-wrap:anywhere}
+#ways .code:hover{background:color-mix(in srgb,var(--ink) 10%,transparent)}
+#ways p{display:flex;gap:20px;font-size:14px}
+#ways .pics{gap:8px}
+.pics a{flex:1;display:flex;align-items:center;gap:10px;min-height:56px;padding:0 14px;border-radius:12px;font-weight:600;text-decoration:none}
+.pics img{width:40px;height:40px;display:block}
+#white{background:#1b1b1e;color:#fff}#black{background:#f1f1f3;color:#111214}
+.pics a{box-shadow:inset 0 0 0 1px var(--line)}.pics a:hover{box-shadow:inset 0 0 0 2px var(--soft)}
+#shut{position:absolute;top:12px;right:12px;width:40px;min-height:40px;padding:0;justify-content:center;border-radius:50%}
+#shut svg{width:14px;height:14px}
 footer{color:var(--soft);margin-top:40px;font-size:14px}
 a{color:inherit}
 @media(max-width:600px){body{padding:40px 16px 64px}h1{font-size:32px}}
-@media(prefers-reduced-motion:reduce){#copied{transition:none}}
+@media(prefers-reduced-motion:reduce){#copied{transition:none}dialog[open]{animation:none}}
 </style>
 </head>
 <body>
 <header>
   <h1>Agent States</h1>
-  <p>101 animated icons for what an agent is doing. Click one to copy it.</p>
+  <p>156 animated icons for what an agent is doing. Click one to use it by itself.</p>
 </header>
 <main></main>
 <footer>Made by <a href="https://x.com/benjix">Benji</a>. GPL-3.0. For use in a closed product, <a href="https://x.com/benjix">ask for a commercial license</a>.</footer>
-<div id="copied" role="status"></div>
+<dialog aria-label="Use one loader">
+  <div id="big"></div>
+  <button id="shut" aria-label="Close"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 2l10 10M12 2L2 12"/></svg></button>
+  <div id="ways">
+    <div><h2>On any page</h2><button class="code"></button></div>
+    <div><h2>With npm</h2><button class="code"></button></div>
+    <div><h2>As a picture, with no background</h2><p class="pics"><a id="white" download><img alt="">White</a><a id="black" download><img alt="">Black</a></p></div>
+    <p><a id="get" download>Download the code</a><a id="link">Link to this one</a></p>
+  </div>
+  <div id="copied" role="status"></div>
+</dialog>
 <script src="dist/agent-states.js"></script>
 <script>
 const { states, sets } = AgentStates;
-const main = document.querySelector('main'), note = document.querySelector('#copied'); let hide;
+const $ = q => document.querySelector(q), main = $('main'), box = $('dialog'), note = $('#copied'), code = document.querySelectorAll('.code'); let hide;
+const icon = (id, size, background, offset) => { const el = document.createElement('agent-state'); for (const [k, v] of Object.entries({ name: id, size, label: '', cycle: '', background, offset })) el.setAttribute(k, v); return el; };
 for (const [set, { color, background }] of Object.entries(sets)) {
   const card = document.createElement('section'); card.style.cssText = `color:${color};background:${background}`; card.setAttribute('aria-label', set);
   states.filter(s => s.set === set).forEach((s, i) => {
-    const b = document.createElement('button'), el = document.createElement('agent-state');
-    for (const [k, v] of Object.entries({ name: s.id, size: 48, label: '', cycle: '', background, offset: (5.4 - i * .55).toFixed(2) })) el.setAttribute(k, v);
-    b.append(el); b.onclick = async () => {
-      const code = `<agent-state name="${s.id}" label></agent-state>`;
-      try { await navigator.clipboard.writeText(code); note.textContent = 'Copied ' + code; } catch { note.textContent = code; }
-      note.classList.add('on'); clearTimeout(hide); hide = setTimeout(() => note.classList.remove('on'), 1800);
-    };
+    const b = document.createElement('button'); b.append(icon(s.id, 48, background, (5.4 - i * .55).toFixed(2))); b.onclick = () => { location.hash = s.id; };
     card.append(b);
   });
   main.append(card);
 }
+async function copy(text, said) { try { await navigator.clipboard.writeText(text); note.textContent = said; } catch { note.textContent = 'Press and hold to copy'; } note.classList.add('on'); clearTimeout(hide); hide = setTimeout(() => note.classList.remove('on'), 1600); }
+code.forEach(b => b.onclick = () => copy(b.textContent, 'Copied'));
+// every loader has its own address: index.html#searching/matching
+function show() {
+  const s = states.find(s => s.id === location.hash.slice(1)); if (!s) { if (box.open) box.close(); return; }
+  const { color, background } = sets[s.set], big = $('#big'), tag = `<agent-state name="${s.id}" label></agent-state>`;
+  big.style.cssText = $('#shut').style.cssText = `color:${color}`; big.style.background = background; big.replaceChildren(icon(s.id, 96, background, 0));
+  code[0].textContent = `<script src="${s.name}.js"><\/script>\n${tag}`;
+  code[1].textContent = `import 'agent-states/${s.id}';`;
+  for (const ink of ['white', 'black']) { const a = $('#' + ink); a.href = a.firstChild.src = `transparent/${s.id}-${ink}.webp`; a.download = `${s.name}-${ink}.webp`; }
+  $('#get').href = `dist/loaders/${s.id}.js`; $('#get').download = s.name + '.js'; $('#link').href = '#' + s.id;
+  if (!box.open) box.showModal();
+}
+$('#link').onclick = e => { e.preventDefault(); copy(location.href, 'Link copied'); };
+$('#shut').onclick = () => box.close();
+box.onclick = e => { if (e.target === box) box.close(); };
+box.onclose = () => { note.classList.remove('on'); $('#big').replaceChildren(); if (location.hash) history.replaceState(null, '', location.pathname + location.search); };
+addEventListener('hashchange', show); show();
 </script>
 </body>
 </html>
